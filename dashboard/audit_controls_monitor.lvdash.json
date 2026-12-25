@@ -89,6 +89,23 @@
          ],
          "disaggregated": false
         }
+       },
+       {
+        "name": "q_exc25_process",
+        "query": {
+         "datasetName": "exc25",
+         "fields": [
+          {
+           "name": "process",
+           "expression": "`process`"
+          },
+          {
+           "name": "process_associativity",
+           "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+          }
+         ],
+         "disaggregated": false
+        }
        }
       ],
       "spec": {
@@ -105,6 +122,11 @@
           "fieldName": "process",
           "displayName": "Process",
           "queryName": "q_score_process"
+         },
+         {
+          "fieldName": "process",
+          "displayName": "Process",
+          "queryName": "q_exc25_process"
          }
         ]
        },
@@ -158,6 +180,23 @@
          ],
          "disaggregated": false
         }
+       },
+       {
+        "name": "q_exc25_severity",
+        "query": {
+         "datasetName": "exc25",
+         "fields": [
+          {
+           "name": "severity",
+           "expression": "`severity`"
+          },
+          {
+           "name": "severity_associativity",
+           "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+          }
+         ],
+         "disaggregated": false
+        }
        }
       ],
       "spec": {
@@ -174,6 +213,11 @@
           "fieldName": "severity",
           "displayName": "Severity",
           "queryName": "q_score_severity"
+         },
+         {
+          "fieldName": "severity",
+          "displayName": "Severity",
+          "queryName": "q_exc25_severity"
          }
         ]
        },
