@@ -1,0 +1,727 @@
+{
+ "datasets": [
+  {
+   "name": "exc",
+   "displayName": "Exceptions",
+   "queryLines": [
+    "SELECT e.control_id, CONCAT(e.control_id, ' ', r.control) AS control, e.process, e.severity, e.record_id, e.owner_department, e.exception_date, CAST(DATE_TRUNC('MONTH', e.exception_date) AS DATE) AS month, CAST(e.amount AS DOUBLE) AS amount, e.detail FROM workspace.audit_gold.exceptions e JOIN workspace.audit_gold.risk_control_matrix r ON e.control_id = r.control_id"
+   ]
+  },
+  {
+   "name": "score",
+   "displayName": "Scorecard",
+   "queryLines": [
+    "SELECT control_id, control, process, severity, rag, population, exceptions, exception_rate_pct, CAST(exception_value AS DOUBLE) AS exception_value FROM workspace.audit_gold.control_scorecard ORDER BY control_id"
+   ]
+  },
+  {
+   "name": "rules",
+   "displayName": "Simple and refined rules",
+   "queryLines": [
+    "SELECT control_id, 'Simple rule' AS rule, simple_rule_flags AS alerts FROM workspace.audit_gold.false_positive_reduction UNION ALL SELECT control_id, 'Refined rule', refined_rule_flags FROM workspace.audit_gold.false_positive_reduction"
+   ]
+  },
+  {
+   "name": "exc25",
+   "displayName": "Exceptions dated in 2025",
+   "queryLines": [
+    "SELECT e.control_id, CONCAT(e.control_id, ' ', r.control) AS control, e.process, e.severity, e.record_id, e.owner_department, e.exception_date, CAST(DATE_TRUNC('MONTH', e.exception_date) AS DATE) AS month, CAST(e.amount AS DOUBLE) AS amount, e.detail FROM workspace.audit_gold.exceptions e JOIN workspace.audit_gold.risk_control_matrix r ON e.control_id = r.control_id WHERE YEAR(e.exception_date) = 2025"
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "name": "main",
+   "displayName": "Overview",
+   "pageType": "PAGE_TYPE_CANVAS",
+   "layout": [
+    {
+     "widget": {
+      "name": "title",
+      "multilineTextboxSpec": {
+       "lines": [
+        "## Audit controls monitor\n",
+        "15 controls tested on synthetic ERP data for 2025. Exceptions are items to follow up, not proof of wrongdoing."
+       ]
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 0,
+      "width": 6,
+      "height": 2
+     }
+    },
+    {
+     "widget": {
+      "name": "f_process",
+      "queries": [
+       {
+        "name": "q_exc_process",
+        "query": {
+         "datasetName": "exc",
+         "fields": [
+          {
+           "name": "process",
+           "expression": "`process`"
+          },
+          {
+           "name": "process_associativity",
+           "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "q_score_process",
+        "query": {
+         "datasetName": "score",
+         "fields": [
+          {
+           "name": "process",
+           "expression": "`process`"
+          },
+          {
+           "name": "process_associativity",
+           "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "process",
+          "displayName": "Process",
+          "queryName": "q_exc_process"
+         },
+         {
+          "fieldName": "process",
+          "displayName": "Process",
+          "queryName": "q_score_process"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Process"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 2,
+      "width": 3,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "f_severity",
+      "queries": [
+       {
+        "name": "q_exc_severity",
+        "query": {
+         "datasetName": "exc",
+         "fields": [
+          {
+           "name": "severity",
+           "expression": "`severity`"
+          },
+          {
+           "name": "severity_associativity",
+           "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       },
+       {
+        "name": "q_score_severity",
+        "query": {
+         "datasetName": "score",
+         "fields": [
+          {
+           "name": "severity",
+           "expression": "`severity`"
+          },
+          {
+           "name": "severity_associativity",
+           "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "filter-multi-select",
+       "encodings": {
+        "fields": [
+         {
+          "fieldName": "severity",
+          "displayName": "Severity",
+          "queryName": "q_exc_severity"
+         },
+         {
+          "fieldName": "severity",
+          "displayName": "Severity",
+          "queryName": "q_score_severity"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Severity"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 2,
+      "width": 3,
+      "height": 1
+     }
+    },
+    {
+     "widget": {
+      "name": "c1",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "exc",
+         "fields": [
+          {
+           "name": "count(*)",
+           "expression": "COUNT(`*`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "count(*)",
+         "displayName": "Exceptions",
+         "format": {
+          "type": "number",
+          "abbreviation": "none",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 0
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Exceptions"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 3,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "c2",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "score",
+         "fields": [
+          {
+           "name": "red",
+           "expression": "COUNT_IF(`rag` = 'Red')"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "red",
+         "displayName": "Controls rated Red",
+         "format": {
+          "type": "number",
+          "abbreviation": "none",
+          "decimalPlaces": {
+           "type": "exact",
+           "places": 0
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Controls rated Red"
+       }
+      }
+     },
+     "position": {
+      "x": 2,
+      "y": 3,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "c3",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "exc",
+         "fields": [
+          {
+           "name": "sum(amount)",
+           "expression": "SUM(`amount`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "counter",
+       "encodings": {
+        "value": {
+         "fieldName": "sum(amount)",
+         "displayName": "Value linked to exceptions (INR)",
+         "format": {
+          "type": "number",
+          "abbreviation": "compact",
+          "decimalPlaces": {
+           "type": "max",
+           "places": 1
+          }
+         }
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Value linked to exceptions (INR)"
+       }
+      }
+     },
+     "position": {
+      "x": 4,
+      "y": 3,
+      "width": 2,
+      "height": 3
+     }
+    },
+    {
+     "widget": {
+      "name": "b1",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "exc",
+         "fields": [
+          {
+           "name": "control",
+           "expression": "`control`"
+          },
+          {
+           "name": "count(*)",
+           "expression": "COUNT(`*`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "count(*)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Exceptions"
+        },
+        "y": {
+         "fieldName": "control",
+         "scale": {
+          "type": "categorical",
+          "sort": {
+           "by": "x-reversed"
+          }
+         },
+         "displayName": "Control"
+        },
+        "label": {
+         "show": true
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Exceptions by control"
+       },
+       "mark": {
+        "colors": [
+         "#2a78d6"
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 6,
+      "width": 3,
+      "height": 9
+     }
+    },
+    {
+     "widget": {
+      "name": "l1",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "exc25",
+         "fields": [
+          {
+           "name": "month",
+           "expression": "`month`"
+          },
+          {
+           "name": "count(*)",
+           "expression": "COUNT(`*`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "line",
+       "encodings": {
+        "x": {
+         "fieldName": "month",
+         "scale": {
+          "type": "temporal"
+         },
+         "displayName": "Month"
+        },
+        "y": {
+         "fieldName": "count(*)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Exceptions"
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Exceptions in 2025, by month",
+        "showDescription": true,
+        "description": "Vendor matches (P2P-06) are dated by vendor creation and fall outside 2025, so they are left out."
+       },
+       "mark": {
+        "colors": [
+         "#2a78d6"
+        ]
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 6,
+      "width": 3,
+      "height": 4
+     }
+    },
+    {
+     "widget": {
+      "name": "b2",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "rules",
+         "fields": [
+          {
+           "name": "control_id",
+           "expression": "`control_id`"
+          },
+          {
+           "name": "rule",
+           "expression": "`rule`"
+          },
+          {
+           "name": "sum(alerts)",
+           "expression": "SUM(`alerts`)"
+          }
+         ],
+         "disaggregated": false
+        }
+       }
+      ],
+      "spec": {
+       "version": 3,
+       "widgetType": "bar",
+       "encodings": {
+        "x": {
+         "fieldName": "control_id",
+         "scale": {
+          "type": "categorical"
+         },
+         "displayName": "Control"
+        },
+        "y": {
+         "fieldName": "sum(alerts)",
+         "scale": {
+          "type": "quantitative"
+         },
+         "displayName": "Alerts"
+        },
+        "color": {
+         "fieldName": "rule",
+         "scale": {
+          "type": "categorical",
+          "mappings": [
+           {
+            "value": "Simple rule",
+            "color": "#898781"
+           },
+           {
+            "value": "Refined rule",
+            "color": "#2a78d6"
+           }
+          ]
+         },
+         "displayName": "Rule"
+        },
+        "label": {
+         "show": true
+        }
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Alerts before and after refining the rules (all processes)"
+       },
+       "mark": {
+        "layout": "group"
+       }
+      }
+     },
+     "position": {
+      "x": 3,
+      "y": 10,
+      "width": 3,
+      "height": 5
+     }
+    },
+    {
+     "widget": {
+      "name": "t1",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "score",
+         "fields": [
+          {
+           "name": "control_id",
+           "expression": "`control_id`"
+          },
+          {
+           "name": "control",
+           "expression": "`control`"
+          },
+          {
+           "name": "severity",
+           "expression": "`severity`"
+          },
+          {
+           "name": "rag",
+           "expression": "`rag`"
+          },
+          {
+           "name": "population",
+           "expression": "`population`"
+          },
+          {
+           "name": "exceptions",
+           "expression": "`exceptions`"
+          },
+          {
+           "name": "exception_rate_pct",
+           "expression": "`exception_rate_pct`"
+          },
+          {
+           "name": "exception_value",
+           "expression": "`exception_value`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "control_id",
+          "displayName": "ID"
+         },
+         {
+          "fieldName": "control",
+          "displayName": "Control"
+         },
+         {
+          "fieldName": "severity",
+          "displayName": "Severity"
+         },
+         {
+          "fieldName": "rag",
+          "displayName": "Rating"
+         },
+         {
+          "fieldName": "population",
+          "displayName": "Records tested"
+         },
+         {
+          "fieldName": "exceptions",
+          "displayName": "Exceptions"
+         },
+         {
+          "fieldName": "exception_rate_pct",
+          "displayName": "Rate %"
+         },
+         {
+          "fieldName": "exception_value",
+          "displayName": "Value (INR)"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Control scorecard"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 15,
+      "width": 6,
+      "height": 8
+     }
+    },
+    {
+     "widget": {
+      "name": "t2",
+      "queries": [
+       {
+        "name": "main_query",
+        "query": {
+         "datasetName": "exc",
+         "fields": [
+          {
+           "name": "control_id",
+           "expression": "`control_id`"
+          },
+          {
+           "name": "record_id",
+           "expression": "`record_id`"
+          },
+          {
+           "name": "owner_department",
+           "expression": "`owner_department`"
+          },
+          {
+           "name": "exception_date",
+           "expression": "`exception_date`"
+          },
+          {
+           "name": "amount",
+           "expression": "`amount`"
+          },
+          {
+           "name": "detail",
+           "expression": "`detail`"
+          }
+         ],
+         "disaggregated": true
+        }
+       }
+      ],
+      "spec": {
+       "version": 2,
+       "widgetType": "table",
+       "encodings": {
+        "columns": [
+         {
+          "fieldName": "control_id",
+          "displayName": "ID"
+         },
+         {
+          "fieldName": "record_id",
+          "displayName": "Record"
+         },
+         {
+          "fieldName": "owner_department",
+          "displayName": "Department"
+         },
+         {
+          "fieldName": "exception_date",
+          "displayName": "Date"
+         },
+         {
+          "fieldName": "amount",
+          "displayName": "Value (INR)"
+         },
+         {
+          "fieldName": "detail",
+          "displayName": "What was found"
+         }
+        ]
+       },
+       "frame": {
+        "showTitle": true,
+        "title": "Exception detail"
+       }
+      }
+     },
+     "position": {
+      "x": 0,
+      "y": 23,
+      "width": 6,
+      "height": 8
+     }
+    }
+   ]
+  }
+ ]
+}
