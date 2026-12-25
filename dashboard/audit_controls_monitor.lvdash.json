@@ -11,7 +11,7 @@
    "name": "score",
    "displayName": "Scorecard",
    "queryLines": [
-    "SELECT control_id, control, process, severity, rag, population, exceptions, exception_rate_pct, CAST(exception_value AS DOUBLE) AS exception_value FROM workspace.audit_gold.control_scorecard ORDER BY control_id"
+    "SELECT control_id, control, process, severity, rag, IF(rag = 'Red', 1, 0) AS is_red, population, exceptions, exception_rate_pct, CAST(exception_value AS DOUBLE) AS exception_value FROM workspace.audit_gold.control_scorecard ORDER BY control_id"
    ]
   },
   {
@@ -248,8 +248,8 @@
          "datasetName": "score",
          "fields": [
           {
-           "name": "red",
-           "expression": "COUNT_IF(`rag` = 'Red')"
+           "name": "sum(is_red)",
+           "expression": "SUM(`is_red`)"
           }
          ],
          "disaggregated": false
@@ -261,7 +261,7 @@
        "widgetType": "counter",
        "encodings": {
         "value": {
-         "fieldName": "red",
+         "fieldName": "sum(is_red)",
          "displayName": "Controls rated Red",
          "format": {
           "type": "number",
